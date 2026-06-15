@@ -1,0 +1,280 @@
+
+<h2 class="sr-only">Flashcards de estudo do MCR - Manual de Crédito Rural</h2>
+
+<style>
+:root { --card-h: 200px; }
+.fc-wrap { padding: 1rem 0; font-family: var(--font-sans); }
+.fc-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem; flex-wrap: wrap; gap: 8px; }
+.fc-meta { font-size: 13px; color: var(--color-text-secondary); }
+.fc-counter { font-size: 14px; font-weight: 500; color: var(--color-text-primary); }
+.fc-filters { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 1rem; }
+.fc-tag { font-size: 12px; padding: 4px 10px; border-radius: 20px; border: 0.5px solid var(--color-border-tertiary); cursor: pointer; background: var(--color-background-secondary); color: var(--color-text-secondary); transition: all .15s; }
+.fc-tag.active { border-color: #185FA5; background: #E6F1FB; color: #0C447C; }
+.fc-scene { perspective: 1000px; height: var(--card-h); margin-bottom: 1.25rem; cursor: pointer; }
+.fc-inner { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform .45s cubic-bezier(.4,0,.2,1); }
+.fc-inner.flipped { transform: rotateY(180deg); }
+.fc-face { position: absolute; width: 100%; height: 100%; backface-visibility: hidden; border-radius: var(--border-radius-lg); border: 0.5px solid var(--color-border-tertiary); padding: 1.5rem; display: flex; flex-direction: column; justify-content: center; box-sizing: border-box; }
+.fc-front { background: var(--color-background-primary); }
+.fc-back { background: var(--color-background-secondary); transform: rotateY(180deg); }
+.fc-label { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--color-text-tertiary); margin-bottom: 8px; }
+.fc-q { font-size: 16px; font-weight: 500; color: var(--color-text-primary); line-height: 1.5; }
+.fc-a { font-size: 14px; color: var(--color-text-primary); line-height: 1.65; }
+.fc-hint { font-size: 12px; color: var(--color-text-tertiary); margin-top: auto; padding-top: 8px; }
+.fc-chapter { display: inline-block; font-size: 11px; padding: 2px 8px; border-radius: 20px; margin-bottom: 10px; font-weight: 500; }
+.fc-ch-1 { background: #E6F1FB; color: #0C447C; }
+.fc-ch-2 { background: #EAF3DE; color: #27500A; }
+.fc-ch-3 { background: #FAEEDA; color: #633806; }
+.fc-ch-4 { background: #FBEAF0; color: #72243E; }
+.fc-ch-5 { background: #EEEDFE; color: #3C3489; }
+.fc-ch-6 { background: #E1F5EE; color: #085041; }
+.fc-ch-10 { background: #FAECE7; color: #712B13; }
+.fc-controls { display: flex; gap: 8px; justify-content: center; margin-bottom: 1rem; }
+.fc-btn { display: flex; align-items: center; gap: 6px; padding: 8px 18px; border-radius: var(--border-radius-md); border: 0.5px solid var(--color-border-secondary); background: var(--color-background-primary); color: var(--color-text-primary); font-size: 14px; cursor: pointer; transition: background .15s; }
+.fc-btn:hover { background: var(--color-background-secondary); }
+.fc-btn.correct { border-color: #0F6E56; color: #085041; background: #E1F5EE; }
+.fc-btn.wrong { border-color: #993C1D; color: #712B13; background: #FAECE7; }
+.fc-progress { height: 4px; background: var(--color-background-secondary); border-radius: 2px; margin-bottom: 1rem; overflow: hidden; }
+.fc-bar { height: 100%; background: #185FA5; border-radius: 2px; transition: width .3s; }
+.fc-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 1rem; }
+.fc-stat { background: var(--color-background-secondary); border-radius: var(--border-radius-md); padding: 10px; text-align: center; }
+.fc-stat-n { font-size: 20px; font-weight: 500; }
+.fc-stat-l { font-size: 11px; color: var(--color-text-secondary); margin-top: 2px; }
+.fc-empty { text-align: center; padding: 2rem; color: var(--color-text-secondary); font-size: 14px; }
+.fc-shuffle-btn { padding: 6px 14px; border-radius: var(--border-radius-md); border: 0.5px solid var(--color-border-tertiary); background: transparent; color: var(--color-text-secondary); font-size: 13px; cursor: pointer; }
+.fc-shuffle-btn:hover { background: var(--color-background-secondary); }
+</style>
+
+<div class="fc-wrap">
+  <div class="fc-header">
+    <div>
+      <div style="font-size:16px;font-weight:500;color:var(--color-text-primary)">Flashcards MCR</div>
+      <div class="fc-meta">Clique no card para ver a resposta</div>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center">
+      <button class="fc-shuffle-btn" onclick="shuffle()"><i class="ti ti-arrows-shuffle" aria-hidden="true"></i> Embaralhar</button>
+      <button class="fc-shuffle-btn" onclick="resetAll()"><i class="ti ti-refresh" aria-hidden="true"></i> Reiniciar</button>
+    </div>
+  </div>
+
+  <div class="fc-filters">
+    <span class="fc-tag active" data-ch="all" onclick="filterChapter(this,'all')">Todos</span>
+    <span class="fc-tag" data-ch="1" onclick="filterChapter(this,'1')">Cap 1 – Preliminares</span>
+    <span class="fc-tag" data-ch="2" onclick="filterChapter(this,'2')">Cap 2 – Cond. Básicas</span>
+    <span class="fc-tag" data-ch="3" onclick="filterChapter(this,'3')">Cap 3 – Operações</span>
+    <span class="fc-tag" data-ch="4" onclick="filterChapter(this,'4')">Cap 4 – Pol. Agrícola</span>
+    <span class="fc-tag" data-ch="5" onclick="filterChapter(this,'5')">Cap 5 – Cooperativas</span>
+    <span class="fc-tag" data-ch="6" onclick="filterChapter(this,'6')">Cap 6 – Recursos</span>
+    <span class="fc-tag" data-ch="10" onclick="filterChapter(this,'10')">Cap 10 – Pronaf</span>
+  </div>
+
+  <div class="fc-stats">
+    <div class="fc-stat"><div class="fc-stat-n" id="s-total">0</div><div class="fc-stat-l">Total</div></div>
+    <div class="fc-stat"><div class="fc-stat-n" style="color:#0F6E56" id="s-correct">0</div><div class="fc-stat-l">Acertos</div></div>
+    <div class="fc-stat"><div class="fc-stat-n" style="color:#993C1D" id="s-wrong">0</div><div class="fc-stat-l">Erros</div></div>
+  </div>
+
+  <div class="fc-progress"><div class="fc-bar" id="fc-bar" style="width:0%"></div></div>
+  <div class="fc-counter" id="fc-counter" style="text-align:center;margin-bottom:12px"></div>
+
+  <div class="fc-scene" onclick="flipCard()" id="fc-scene">
+    <div class="fc-inner" id="fc-inner">
+      <div class="fc-face fc-front" id="fc-front"></div>
+      <div class="fc-face fc-back" id="fc-back"></div>
+    </div>
+  </div>
+
+  <div class="fc-controls" id="fc-controls" style="display:none">
+    <button class="fc-btn wrong" onclick="markWrong()"><i class="ti ti-x" aria-hidden="true"></i> Errei</button>
+    <button class="fc-btn" onclick="nextCard(false)"><i class="ti ti-arrow-right" aria-hidden="true"></i> Pular</button>
+    <button class="fc-btn correct" onclick="markCorrect()"><i class="ti ti-check" aria-hidden="true"></i> Acertei</button>
+  </div>
+</div>
+
+<script>
+const ALL_CARDS = [
+  {ch:"1",q:"Quais são as 5 exigências para uma instituição financeira obter autorização para operar em crédito rural?",a:"1) Setor especializado (carteira de crédito rural); 2) Difundir normas básicas entre dependências; 3) Manter assessoramento técnico; 4) Indicar previsão de recursos livres; 5) Designar administrador responsável pela área."},
+  {ch:"1",q:"Uma cooperativa de crédito precisa de setor especializado próprio para operar em crédito rural?",a:"Não necessariamente. Pode ser organizado, em comum acordo e em maior escala, na cooperativa central de crédito ou na confederação de cooperativas centrais a que está filiada."},
+  {ch:"1",q:"Quem NÃO é beneficiário do crédito rural?",a:"Estrangeiro residente no exterior; sindicato rural; parceiro cujo contrato restrinja o acesso ao financiamento; pessoa estranha a povos indígenas que exerça atividade em áreas indígenas."},
+  {ch:"1",q:"Quais são os limites de Receita Bruta Agropecuária Anual (RBA) para classificar o produtor rural?",a:"Pequeno produtor: até R$ 500.000/ano. Médio produtor: de R$ 500.001 a R$ 3.500.000/ano. Grande produtor: acima de R$ 3.500.000/ano."},
+  {ch:"1",q:"Quem é responsável por classificar o produtor rural (pequeno, médio ou grande)?",a:"A instituição financeira, por meio da ficha cadastral do mutuário."},
+  {ch:"1",q:"Em que situação um produtor com qualquer RBA é automaticamente classificado como grande produtor?",a:"Quando seus rendimentos provenientes de atividades NÃO rurais representam mais de 20% da receita bruta total."},
+  {ch:"1",q:"O que é a RBA e como deve ser apurada?",a:"Receita Bruta Agropecuária Anual: somatório de todas as receitas rurais. Deve ser representativa de 1 ano civil normal, verificada nos 3 últimos anos. Para PJ: via ECF ou contabilidade; para PF: Livro Caixa, DIRPF ou balanço."},
+  {ch:"1",q:"Quem pode prestar assistência técnica e extensão rural (Ater)?",a:"Profissionais registrados no CREA, Conselho de Técnicos Agrícolas, CRMV ou CRB. Também pode ser prestada por profissional membro da própria unidade familiar."},
+  {ch:"1",q:"Quem NÃO pode prestar Ater? Quais são as exceções?",a:"Não pode: quem produz ou VENDE insumos. Exceções: cooperativa (para cooperados), produtor de sementes/mudas (para clientes) e empresa integradora (para produtores integrados)."},
+  {ch:"1",q:"Qual é o prazo máximo para o prestador de Ater entregar o laudo após a visita?",a:"Até 15 dias após a visita ao estabelecimento."},
+  {ch:"1",q:"O que é Ater Grupal e quais são suas condições?",a:"Assistência técnica prestada a grupos de até 20 pequenos produtores com características comuns (tamanho, cultura, padrão de produção e renda). O relatório pode ser feito de forma grupal."},
+  {ch:"1",q:"Quais são os serviços que o agente de crédito rural pode prestar?",a:"1) Preenchimento de dados cadastrais; 2) Recepção e encaminhamento de propostas; 3) Orientação sobre normas; 4) Fiscalização (desde que não faça Ater); 5) Notificação ao mutuário; 6) Guarda de documentação."},
+  {ch:"1",q:"Algum custo do agente de crédito pode ser repassado ao mutuário?",a:"Não. Nenhum custo pode ser repassado ao mutuário, salvo despesas imprevistas causadas pelo próprio mutuário."},
+  {ch:"1",q:"O que é a carta de anuência e para que serve no crédito rural?",a:"É documento hábil para comprovar a relação contratual entre o proprietário da terra e o beneficiário do crédito (arrendatário, parceiro, etc.), desde que contenha tipo de contrato, objeto e imóvel rural."},
+  {ch:"1",q:"Um silvícola (indígena) pode ser beneficiário do crédito rural?",a:"Sim, desde que, não estando emancipado, seja assistido pela Funai, que também deve assinar o instrumento de crédito."},
+  {ch:"2",q:"O que é o Ano Agrícola para fins do MCR?",a:"O período de 1º de julho de cada ano a 30 de junho do ano seguinte."},
+  {ch:"2",q:"Quais zoneamentos devem ser observados na concessão de crédito rural?",a:"Zoneamento Agroecológico, Zoneamento Ecológico-Econômico (ZEE) e, nas operações de custeio agrícola, o Zoneamento Agrícola de Risco Climático (Zarc)."},
+  {ch:"2",q:"Para quais operações é obrigatória a apresentação de Coordenadas Geodésicas (CG)?",a:"Para operações de custeio e investimento vinculadas a uma área delimitada do imóvel rural. Devem ser entregues junto ao orçamento/plano/projeto e registradas no Sicor."},
+  {ch:"2",q:"Pode haver alteração da área no Sicor após o plantio?",a:"Não. É vedada a alteração de área no Sicor após 30 dias da data de término do plantio."},
+  {ch:"2",q:"É vedada a exigência de reciprocidade bancária na concessão de crédito rural?",a:"Sim. Qualquer forma de reciprocidade bancária é vedada e sujeita a instituição e administradores às sanções previstas em lei."},
+  {ch:"2",q:"Quais são as exigências adicionais para crédito rural no Bioma Amazônia?",a:"1) Documento de dominialidade do imóvel (cartório, regularização fundiária, etc.); 2) Recibo de inscrição no CAR; 3) Cláusula contratual de vencimento antecipado em caso de desmatamento ilegal não regularizado em 12 meses."},
+  {ch:"2",q:"O que acontece com operações de investimento no Bioma Amazônia em caso de desmatamento ilegal após a contratação?",a:"As parcelas são suspensas até regularização ambiental. Se não regularizado em 12 meses da autuação, o contrato é considerado vencido antecipadamente."},
+  {ch:"2",q:"Para quais beneficiários do Pronaf as exigências de CAR e documentação fundiária são dispensadas?",a:"Pescadores artesanais que não sejam proprietários de imóvel e cujo projeto seja de pesca artesanal, e extrativistas que não sejam proprietários de imóvel e não sejam ocupantes de Unidades de Conservação."},
+  {ch:"2",q:"O que é desclassificação de operação de crédito rural e qual a consequência?",a:"Perda dos benefícios dos recursos controlados por descumprimento das condições do MCR. Implica aplicação da taxa de mercado desde a data de contratação, sem prejuízo de outras sanções."},
+  {ch:"2",q:"Por quanto tempo vigora a autorização de compartilhamento de dados do Sicor?",a:"Por 180 dias ou por período inferior definido pelo autorizador. Pode ser cancelada a qualquer tempo."},
+  {ch:"2",q:"Quais são os tipos de garantia vinculados a cada título de crédito rural?",a:"CRP = penhor. CRH = hipoteca. CRPH = penhor e hipoteca. NCR = sem garantia real. CCB = com ou sem garantia real ou fidejussória."},
+  {ch:"2",q:"Para financiamento de bovinocultura e bubalinocultura, quais documentos são exigidos?",a:"Nas operações de custeio/investimento com aquisição de bovinos/bubalinos: nota fiscal e GTA emitidos com data igual ou posterior à proposta. Nas demais operações de custeio: ficha sanitária do rebanho emitida pelo órgão estadual em até 1 ano antes."},
+  {ch:"2",q:"Para atividade pesqueira (não aquicultura), qual documento é exigido do beneficiário?",a:"Comprovante de inscrição no Registro Geral da Atividade Pesqueira (RGP). Para embarcações de pesca extrativa, também a Permissão Prévia de Pesca (PPP)."},
+  {ch:"3",q:"Em quais instrumentos pode ser formalizado o crédito rural?",a:"CRP (Cédula Rural Pignoratícia), CRH (Cédula Rural Hipotecária), CRPH, NCR (Nota de Crédito Rural), CCB (Cédula de Crédito Bancário) e contrato (para peculiaridades não adaptáveis aos títulos)."},
+  {ch:"3",q:"Quando é dispensada a lavratura de aditivo ou menção adicional ao instrumento de crédito?",a:"Para prorrogação prevista no próprio instrumento; para redução de encargos do emitente (com comunicação formal); e para liberação de bens vinculados em garantia."},
+  {ch:"3",q:"O custeio rural classifica-se em quais modalidades?",a:"Custeio agrícola e custeio pecuário."},
+  {ch:"3",q:"Qual é o limite para aquisição de silos (bags) no custeio agrícola?",a:"Até 5% do valor total do custeio."},
+  {ch:"3",q:"A apicultura é considerada exploração agrícola ou pecuária para fins de custeio?",a:"Pecuária. Apicultura, avicultura, piscicultura, sericicultura, aquicultura e pesca comercial são todas consideradas exploração pecuária."},
+  {ch:"3",q:"Qual é o prazo máximo de custeio agrícola para lavouras como café e fruticultura?",a:"Até 20 meses, observado o ciclo do empreendimento."},
+  {ch:"3",q:"Qual é o prazo máximo de custeio agrícola para açafrão e palmeira real?",a:"Até 36 meses."},
+  {ch:"3",q:"Qual é o prazo máximo de custeio agrícola para culturas bienais e manejo florestal?",a:"Até 24 meses."},
+  {ch:"3",q:"Qual é o prazo máximo de custeio agrícola para as demais culturas (anuais)?",a:"Até 11 meses."},
+  {ch:"3",q:"Qual é o prazo de reembolso para custeio pecuário de bovinos em confinamento?",a:"Até 6 meses."},
+  {ch:"3",q:"Qual é o prazo de reembolso para bovinos em recria extensiva?",a:"Até 12 meses."},
+  {ch:"3",q:"Qual é o prazo de reembolso para bovinos em engorda extensiva?",a:"Até 8 meses."},
+  {ch:"3",q:"Qual é o prazo de reembolso para avicultura caipira de postura ou recria+engorda em extensivo?",a:"Até 20 meses."},
+  {ch:"3",q:"O que é a regra dos 15% no custeio rural?",a:"Até 15% do valor do orçamento de custeio pode incluir pequenas despesas de investimento liquidáveis no mesmo ciclo produtivo (ex: reparos, animais de serviço, calcário). Aplica-se a pequenos e médios produtores."},
+  {ch:"3",q:"É permitido financiar custeio para despesas cujos ciclos já decorreram?",a:"Não. É vedado deferir crédito para despesas cujas épocas ou ciclos já tenham ocorrido. Admite-se, porém, considerar como recursos próprios os gastos já realizados."},
+  {ch:"3",q:"O custeio pecuário pode incluir verbas para silagem e formação de forragens?",a:"Sim, o orçamento de custeio pecuário pode incluir limpeza e restauração de pastagens, fenação, silagem e formação de forragens periódicas de ciclo não superior a 2 anos, para consumo de rebanho próprio."},
+  {ch:"3",q:"O que financia o crédito de investimento rural?",a:"Bens e serviços de uso duradouro, cujos benefícios se estendam por vários períodos de produção: máquinas, implementos, construções, instalações, recuperação de solo, sistemas de irrigação, etc."},
+  {ch:"3",q:"O que é crédito de comercialização e exemplos de modalidades?",a:"Financia a comercialização da produção rural entre colheita e realização no mercado. Exemplos: EGF, AGF, desconto de Nota Promissória Rural, FAC, FGPP, contratos de opções."},
+  {ch:"3",q:"Em que consiste o crédito de industrialização rural?",a:"Financiamento da industrialização de produtos agropecuários pelo próprio produtor ou cooperativa, quando realizada na propriedade rural ou em instalações contíguas de uso exclusivo do beneficiário."},
+  {ch:"3",q:"Qual é a redução de juros para custeio com boas práticas ambientais?",a:"Redução de 0,5 ponto percentual na taxa máxima para operações com certificação em PI-Brasil, BPA-Mapa, Produção Orgânica ou vinculadas ao RenovAgro (recursos obrigatórios e equalizados)."},
+  {ch:"3",q:"Quanto pode ser ampliado o crédito de custeio pelo benefício ambiental (CAR regularizado)?",a:"Até 10% do valor total do custeio, destinado a itens de preservação ambiental, desde que o CAR do imóvel esteja analisado e em conformidade ou em regularização."},
+  {ch:"4",q:"O que é o RenovAgro (antigo ABC)?",a:"Programa de Financiamento a Sistemas de Produção Agropecuária Sustentáveis. Financia práticas que reduzem gases de efeito estufa na agropecuária, com prazos de longo prazo e taxas diferenciadas."},
+  {ch:"4",q:"Cite ao menos 5 subprogramas do RenovAgro.",a:"1) Recuperação de pastagens degradadas; 2) Plantio direto na palha; 3) Integração lavoura-pecuária-floresta (ILPF); 4) Florestas comerciais; 5) Bioinsumos; 6) Manejo de resíduos animais; 7) Sistemas orgânicos; 8) Manejo conservacionista de solo."},
+  {ch:"4",q:"O que é o Proirriga?",a:"Programa de Financiamento à Agricultura Irrigada e ao Cultivo Protegido. Financia sistemas de irrigação e instalações de cultivo protegido (estufas, telados)."},
+  {ch:"4",q:"O que é o Inovagro?",a:"Programa de Incentivo à Inovação Tecnológica na Produção Agropecuária. Financia adoção de tecnologias como automação, agricultura de precisão e biotecnologia na propriedade rural."},
+  {ch:"4",q:"O que é o PCA?",a:"Programa para Construção e Ampliação de Armazéns. Financia a construção, ampliação, reforma e modernização de unidades armazenadoras na fazenda para reduzir perdas pós-colheita."},
+  {ch:"4",q:"O que é o Funcafé?",a:"Fundo de Defesa da Economia Cafeeira. Financia atividades da cadeia cafeeira: custeio da safra, comercialização, exportação e industrialização."},
+  {ch:"4",q:"Quais restrições existem para crédito rural com cana-de-açúcar?",a:"Restrito às áreas aptas no Zoneamento Agroecológico. Proibido em novas áreas dos Biomas Amazônia e Pantanal, terras indígenas, declividade > 12%, áreas com vegetação nativa, mangues, dunas, escarpas, APAs e áreas mineradas."},
+  {ch:"4",q:"Quais são os impedimentos socioambientais para concessão de crédito rural?",a:"Trabalho escravo, desmatamento ilegal, ocupação de APP/RL sem regularização, uso de agrotóxicos proibidos e cultivo em áreas vedadas (ex.: cana nos Biomas Amazônia/Pantanal)."},
+  {ch:"5",q:"Como as cooperativas de produção agropecuária obtêm crédito rural?",a:"As operações são contratadas pela própria cooperativa em benefício coletivo, podendo incluir custeio das atividades dos cooperados, investimento em estrutura coletiva, industrialização e integralização de cotas."},
+  {ch:"5",q:"O que é o Procap-Agro?",a:"Programa de Capitalização de Cooperativas Agropecuárias. Financia a integralização de capital social de cooperativas agropecuárias por parte de seus cooperados."},
+  {ch:"5",q:"O que é o Prodecoop?",a:"Programa de Desenvolvimento Cooperativo para Agregação de Valor à Produção Agropecuária. Financia a modernização do parque industrial das cooperativas e suas centrais."},
+  {ch:"6",q:"Qual é a diferença entre recursos controlados e não controlados no crédito rural?",a:"Controlados: sujeitos às taxas e normas do MCR (exigibilidades, poupança rural, fundos constitucionais, OGU, FAT, BNDES). Não controlados (livres): taxas livremente pactuadas, sem os limites e exigibilidades do MCR (recursos próprios, CDB, LCA, etc.)."},
+  {ch:"6",q:"Cite as principais fontes de recursos controlados do crédito rural.",a:"Recursos obrigatórios (exigibilidades sobre depósitos à vista), Poupança Rural, Fundos Constitucionais (FNO/FNE/FCO), Orçamento Geral da União (OGU), FAT e BNDES."},
+  {ch:"6",q:"O que são os Recursos Obrigatórios (exigibilidades)?",a:"Percentual dos depósitos à vista que os bancos são obrigados por lei a direcionar para o crédito rural. O não cumprimento gera recolhimento ao BCB sem remuneração."},
+  {ch:"6",q:"O que é a LCA e qual sua vantagem fiscal?",a:"Letra de Crédito do Agronegócio: título emitido por instituições financeiras com recursos vinculados ao setor. É isenta de Imposto de Renda para pessoas físicas."},
+  {ch:"6",q:"Quais são os três Fundos Constitucionais de Financiamento e suas regiões?",a:"FNO (Fundo Constitucional de Financiamento do Norte), FNE (Nordeste) e FCO (Centro-Oeste). Recursos obrigatórios por lei para desenvolvimento regional."},
+  {ch:"6",q:"Operações com recursos dos Fundos Constitucionais entram no limite de custeio rural?",a:"Não. As operações com recursos dos Fundos Constitucionais (FNO, FNE, FCO) NÃO são computadas no limite de custeio rural com recursos controlados."},
+  {ch:"6",q:"O que são Depósitos Interfinanceiros Vinculados ao Crédito Rural (DIV)?",a:"Instrumento que permite captação de recursos entre instituições financeiras para aplicação específica no crédito rural, obedecendo as condições estabelecidas pelo CMN."},
+  {ch:"6",q:"Instituições do SBPE podem captar poupança rural?",a:"Sim, desde que possuam autorização do BCB para operar em crédito rural e comuniquem à Autarquia com mínimo de 2 dias úteis de antecedência. O saldo diário de poupança rural não pode ultrapassar 10% do saldo total de poupança."},
+  {ch:"10",q:"O que é o Pronaf?",a:"Programa Nacional de Fortalecimento da Agricultura Familiar. Principal programa de crédito rural para agricultores familiares, com condições diferenciadas de taxas, prazos e limites."},
+  {ch:"10",q:"Quais são os critérios básicos de enquadramento no Pronaf?",a:"Explorar parcela de terra; não deter área superior a 4 módulos fiscais; obter no mínimo 50% da renda familiar de atividade do estabelecimento; ter trabalho familiar como base; e renda bruta anual dentro do limite estabelecido."},
+  {ch:"10",q:"O que substituiu a DAP (Declaração de Aptidão ao Pronaf)?",a:"O CAF - Cadastro Nacional da Agricultura Familiar, que unifica o enquadramento dos beneficiários do Pronaf."},
+  {ch:"10",q:"O que é o Pronaf Grupo B (Microcrédito Produtivo Rural)?",a:"Linha para beneficiários de menor renda (RBA até R$ 30.000/ano). Operações de até R$ 6.000. Sem cobrança de juros e com bônus de adimplência de 25% sobre o valor principal para quem paga em dia."},
+  {ch:"10",q:"O que financia o Pronaf Agroecologia?",a:"Implantação e melhoramento de sistemas de produção orgânicos e agroecológicos, incluindo estrutura e instalações necessárias."},
+  {ch:"10",q:"O que financia o Pronaf Floresta?",a:"Sistemas agroflorestais, planos de manejo florestal sustentável e recomposição de reserva legal e APP."},
+  {ch:"10",q:"O que financia o Pronaf Mulher?",a:"Investimentos propostos por mulheres agricultoras dentro da unidade familiar, com especial interesse para a produção feminina."},
+  {ch:"10",q:"O que financia o Pronaf Jovem?",a:"Investimentos para jovens de 16 a 29 anos vinculados à agricultura familiar. Exige conclusão ou matrícula em curso técnico ou superior de ciências agrárias."},
+  {ch:"10",q:"O que é o PGPAF?",a:"Programa de Garantia de Preços para Agricultura Familiar. Garante ao beneficiário do Pronaf que, se o preço de mercado cair abaixo do preço de garantia, o mutuário terá redução proporcional no valor da parcela do financiamento."},
+  {ch:"10",q:"O que é o Pronaf Agroindústria?",a:"Financia investimentos na implantação, ampliação, modernização ou adequação de unidades de agroindústria familiar, para agregar valor à produção."},
+  {ch:"10",q:"O que financia o Pronaf Mais Alimentos (Investimento)?",a:"Implantação, ampliação e modernização de infraestrutura de produção e de processamento/beneficiamento na agricultura familiar, com foco em produção de alimentos."},
+  {ch:"10",q:"O que é o Pronamp e qual sua principal condição de enquadramento?",a:"Programa Nacional de Apoio ao Médio Produtor Rural. Para produtores com RBA até R$ 3.500.000/ano e que obtenham ao menos 80% da renda bruta de atividades agropecuárias ou extrativismo vegetal."},
+  {ch:"1",q:"Quais são os limites de saldo de poupança rural para instituições que operam nos dois sistemas (SBPE e rural)?",a:"O saldo total diário de depósitos de poupança em cada modalidade não pode ultrapassar 10% do saldo total de depósitos de poupança verificado no dia anterior, consideradas ambas as modalidades."},
+  {ch:"2",q:"Em que situações podem ser reclassificadas operações de crédito rural renegociadas em categoria de menor risco?",a:"Para operações renegociadas ao amparo de decisões do CMN, o devedor que se mantenha em atividade regular de produção pode ter: classificação em categoria de menor risco sem considerar outras operações; e reclassificação para menor risco conforme critérios da Res. 2.682/99."},
+  {ch:"3",q:"O que deve constar na cláusula ou declaração do mutuário na formalização do crédito (MCR 3-1-8)?",a:"1) Ciência dos financiamentos em ser com recursos controlados no mesmo ano agrícola e em qualquer IF; 2) Confirmação de ter recebido esclarecimentos da IF; 3) Ciência de que declaração falsa gera substituição da taxa por taxa de mercado."},
+  {ch:"3",q:"Até que percentual do orçamento de custeio rural pode ser destinado ao financiamento de aquisição antecipada de insumos?",a:"Não há limite percentual específico para aquisição antecipada de insumos; ela é item financiável normal do custeio. O que deve ser observado é o vencimento do crédito (o custeio é computado no ano agrícola de contratação, não de utilização)."}
+];
+
+let cards = [...ALL_CARDS];
+let idx = 0;
+let flipped = false;
+let correct = 0;
+let wrong = 0;
+let answered = 0;
+let currentFilter = 'all';
+
+function shuffle() {
+  for(let i = cards.length-1; i>0; i--) {
+    const j = Math.floor(Math.random()*(i+1));
+    [cards[i],cards[j]] = [cards[j],cards[i]];
+  }
+  idx = 0; flipped = false; correct = 0; wrong = 0; answered = 0;
+  renderCard(); updateStats();
+}
+
+function filterChapter(el, ch) {
+  document.querySelectorAll('.fc-tag').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  currentFilter = ch;
+  cards = ch === 'all' ? [...ALL_CARDS] : ALL_CARDS.filter(c=>c.ch===ch);
+  shuffle();
+}
+
+function flipCard() {
+  if(cards.length === 0) return;
+  flipped = !flipped;
+  document.getElementById('fc-inner').classList.toggle('flipped', flipped);
+  document.getElementById('fc-controls').style.display = flipped ? 'flex' : 'none';
+}
+
+function nextCard(counted) {
+  if(!counted) {
+    answered++;
+  }
+  idx++;
+  if(idx >= cards.length) {
+    showEnd();
+    return;
+  }
+  flipped = false;
+  document.getElementById('fc-inner').classList.remove('flipped');
+  document.getElementById('fc-controls').style.display = 'none';
+  renderCard(); updateStats();
+}
+
+function markCorrect() { correct++; answered++; updateStats(); nextCard(true); }
+function markWrong() { wrong++; answered++; updateStats(); nextCard(true); }
+
+function resetAll() {
+  idx = 0; flipped = false; correct = 0; wrong = 0; answered = 0;
+  cards = currentFilter === 'all' ? [...ALL_CARDS] : ALL_CARDS.filter(c=>c.ch===currentFilter);
+  document.getElementById('fc-inner').classList.remove('flipped');
+  document.getElementById('fc-controls').style.display = 'none';
+  renderCard(); updateStats();
+}
+
+function chLabel(ch) {
+  const map = {'1':'Cap. 1 – Preliminares','2':'Cap. 2 – Cond. Básicas','3':'Cap. 3 – Operações','4':'Cap. 4 – Pol. Agrícola','5':'Cap. 5 – Cooperativas','6':'Cap. 6 – Recursos','10':'Cap. 10 – Pronaf'};
+  return map[ch]||('Cap. '+ch);
+}
+
+function renderCard() {
+  if(cards.length === 0) {
+    document.getElementById('fc-scene').innerHTML = '<div style="display:flex;align-items:center;justify-content:center;height:var(--card-h);color:var(--color-text-secondary);font-size:14px">Nenhum card neste filtro.</div>';
+    document.getElementById('fc-counter').textContent = '';
+    return;
+  }
+  const c = cards[idx];
+  document.getElementById('fc-front').innerHTML =
+    `<div class="fc-label">Pergunta</div><span class="fc-chapter fc-ch-${c.ch}">${chLabel(c.ch)}</span><div class="fc-q">${c.q}</div><div class="fc-hint">Toque para ver a resposta</div>`;
+  document.getElementById('fc-back').innerHTML =
+    `<div class="fc-label">Resposta</div><div class="fc-a">${c.a}</div>`;
+  document.getElementById('fc-counter').textContent = `${idx+1} / ${cards.length}`;
+  const pct = Math.round(((idx)/cards.length)*100);
+  document.getElementById('fc-bar').style.width = pct+'%';
+}
+
+function updateStats() {
+  document.getElementById('s-total').textContent = cards.length;
+  document.getElementById('s-correct').textContent = correct;
+  document.getElementById('s-wrong').textContent = wrong;
+}
+
+function showEnd() {
+  const pct = cards.length > 0 ? Math.round((correct/cards.length)*100) : 0;
+  document.getElementById('fc-scene').innerHTML =
+    `<div style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:var(--card-h);gap:12px;">
+      <div style="font-size:36px;font-weight:500;color:var(--color-text-primary)">${pct}%</div>
+      <div style="font-size:14px;color:var(--color-text-secondary)">de acertos (${correct} de ${cards.length})</div>
+      <button class="fc-btn" onclick="resetAll()" style="margin-top:8px"><i class="ti ti-refresh" aria-hidden="true"></i> Recomeçar</button>
+    </div>`;
+  document.getElementById('fc-controls').style.display = 'none';
+  document.getElementById('fc-counter').textContent = 'Concluído!';
+  document.getElementById('fc-bar').style.width = '100%';
+}
+
+resetAll();
+</script>
